@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Running Code Editor</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            background-color: #1e1e1e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: #e5e7eb;
+        }
+
+        #ui-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .editor {
+            flex-grow: 1;
+            font-family: 'Fira Code', monospace;
+            font-size: 16px;
+            line-height: 1.6;
+            color: #d4d4d4;
+            outline: none;
+            border: none;
+            padding: 1rem;
+            resize: none;
+            background: #1a1a1a;
+            box-sizing: border-box;
+            overflow: auto;
+            tab-size: 2;
+            border: 1px solid #444;
+            border-radius: 0.5rem;
+            margin: 1rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        #run-btn {
+            position: absolute;
+            bottom: 2rem;
+            right: 2rem;
+            background-color: #6366f1;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+            transition: all 0.2s;
+            z-index: 20;
+        }
+
+        #run-btn:hover {
+            background-color: #4f46e5;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+        }
+
+        #run-btn:active {
+            transform: translateY(1px);
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        #reset-btn {
+            position: fixed;
+            top: 1rem;
+            right: 10rem;
+            background: rgba(255, 255, 255, 0.1);
+            color: #e5e7eb;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            z-index: 30;
+            display: none;
+            font-weight: 600;
+            backdrop-filter: blur(5px);
+            transition: background 0.2s;
+        }
+
+        #reset-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        #bug-btn {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            z-index: 30;
+            display: none;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3);
+            transition: transform 0.1s;
+        }
+
+        #bug-btn:hover {
+            background: #dc2626;
+            transform: scale(1.05);
+        }
+
+        #bug-btn:active {
+            transform: scale(0.95);
+        }
+
+        #footer {
+            position: fixed;
+            bottom: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: rgba(229, 231, 235, 0.6);
+            font-size: 0.875rem;
+            z-index: 30;
+            font-family: 'Inter', sans-serif;
+        }
+
+        #footer .social-links {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        #footer a {
+            color: rgba(229, 231, 235, 0.7);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        #footer a:hover {
+            color: #6366f1;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas"></canvas>
+    <div id="ui-container">
+        <div id="editor" class="editor">// Welcome to the Running Code Editor!
+// Type your code and click RUN to see characters come to life
+
+#include< iostream>
+using namespace std;
+int main() {
+    cout << "Hello guys ,I am Prashant kumar" << endl;
+    return 0;
+}
+
+</div>
+        <button id="run-btn">RUN CODE</button>
+    </div>
+    <button id="reset-btn">Back to Code</button>
+    <button id="bug-btn">Spawn Bug 🪰</button>
+    <footer id="footer">
+        <span>By - Prashant</span>
+        <div class="social-links">
+            <a href="https://www.linkedin.com/authwall?trk=bf&trkInfo=AQExB5BC8fU3oQAAAZrOMEQIQ72XrQBN7j42Ef8Jcbg0VnpKhqUCZl7eX8ri2uDwrX4MY_-rIOiuhpA-wnEse0H24rDObuzobPMSgmiuYbPBYR3EOrIdtvtc9iFjy_oppXxR6I8=&original_referer=&sessionRedirect=https%3A%2F%2Fwww.linkedin.com%2Fin%2Fprashant-kumar-97873624a" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <!-- <span>•</span> -->
+            <!-- <a href="https://x.com/iamsaban" target="_blank" rel="noopener noreferrer">Twitter</a> -->
+        </div>
+    </footer>
+
+    <script type="module">
+        import { CodeJar } from 'https://cdn.jsdelivr.net/npm/codejar@3.7.0/codejar.js?module'
+        import Prism from 'https://cdn.jsdelivr.net/npm/prismjs@1.29.0/+esm'
+
+        const editorElement = document.getElementById('editor')
+        const highlight = (editor) => {
+            editor.innerHTML = Prism.highlight(editor.textContent, Prism.languages.javascript, 'javascript')
+        }
+
+        const jar = CodeJar(editorElement, highlight)
+        highlight(editorElement)
+
+        const canvas = document.getElementById('gameCanvas')
+        const ctx = canvas.getContext('2d')
+        const uiContainer = document.getElementById('ui-container')
+        const runBtn = document.getElementById('run-btn')
+        const resetBtn = document.getElementById('reset-btn')
+        const bugBtn = document.getElementById('bug-btn')
+
+        let width, height
+        let runners = []
+        let bugs = []
+        let animationId
+        let isRunning = false
+
+        let showHands = true
+
+        const LIMB_SPEED = 0.01
+        const MAX_RUNNER_SPEED = 4.0
+        const BUG_WING_SPEED = 0.2
+        const BUG_MOVE_SPEED = 3.0
+
+        const INITIAL_SPAWN_RATE = 100
+        const MAX_SPAWN_RATE = 2
+        const SPAWN_ACCELERATION = 0.96
+
+        function resize() {
+            width = window.innerWidth
+            height = window.innerHeight
+            canvas.width = width
+            canvas.height = height
+        }
+        window.addEventListener('resize', resize)
+        resize()
+
+        class Bug {
+            constructor() {
+                this.x = Math.random() < 0.5 ? -20 : width + 20
+                this.y = Math.random() * height
+                this.size = 10
+
+                this.speed = BUG_MOVE_SPEED + Math.random() * (BUG_MOVE_SPEED * 0.5)
+
+                this.angle = 0
+                this.wingAngle = 0
+                this.target = null
+            }
+
+            findTarget(runners) {
+                let minDist = Infinity
+                let closest = null
+
+                runners.forEach((runner) => {
+                    if (!runner.active) return
+                    const dx = runner.x - this.x
+                    const dy = runner.y - this.y
+                    const dist = Math.sqrt(dx * dx + dy * dy)
+                    if (dist < minDist) {
+                        minDist = dist
+                        closest = runner
+                    }
+                })
+                return closest
+            }
+
+            update(runners) {
+                if (!this.target || !runners.includes(this.target)) {
+                    this.target = this.findTarget(runners)
+                }
+
+                if (this.target) {
+                    const dx = this.target.x - this.x
+                    const dy = this.target.y - this.y
+                    const dist = Math.sqrt(dx * dx + dy * dy)
+                    this.angle = Math.atan2(dy, dx)
+
+                    this.x += Math.cos(this.angle) * this.speed
+                    this.y += Math.sin(this.angle) * this.speed
+
+                    if (dist < 20) {
+                        this.target.isEaten = true
+                        this.target = null
+                    }
+                } else {
+                    this.x += Math.cos(this.angle) * this.speed
+                    this.y += Math.sin(this.angle) * this.speed
+
+                    if (Math.random() < 0.05) {
+                        this.angle += (Math.random() - 0.5) * 2
+                    }
+
+                    if (this.x < -50) this.x = width + 50
+                    if (this.x > width + 50) this.x = -50
+                    if (this.y < -50) this.y = height + 50
+                    if (this.y > height + 50) this.y = -50
+                }
+            }
+
+            draw(ctx) {
+                ctx.save()
+                ctx.translate(this.x, this.y)
+                ctx.rotate(this.angle + Math.PI / 2)
+
+                ctx.shadowBlur = 15
+                ctx.shadowColor = '#f59e0b'
+
+                this.wingAngle += BUG_WING_SPEED
+                const wingOffset = Math.sin(this.wingAngle) * 5
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)'
+
+                ctx.beginPath()
+                ctx.ellipse(-8 - wingOffset / 2, 2, 12, 6, Math.PI / 4, 0, Math.PI * 2)
+                ctx.fill()
+
+                ctx.beginPath()
+                ctx.ellipse(8 + wingOffset / 2, 2, 12, 6, -Math.PI / 4, 0, Math.PI * 2)
+                ctx.fill()
+
+                ctx.fillStyle = '#fbbf24'
+                ctx.beginPath()
+                ctx.arc(0, 0, 8, 0, Math.PI * 2)
+                ctx.fill()
+
+                ctx.fillStyle = '#ef4444'
+                ctx.beginPath()
+                ctx.arc(-3, -5, 2.5, 0, Math.PI * 2)
+                ctx.arc(3, -5, 2.5, 0, Math.PI * 2)
+                ctx.fill()
+
+                ctx.restore()
+            }
+        }
+
+        class Runner {
+            constructor(char, x, y, delay, color) {
+                this.char = char
+                this.x = x
+                this.y = y
+                this.color = color || '#e5e7eb'
+
+                const speed = 0.5 + Math.random() * 1.5
+                const angle = Math.random() * Math.PI * 2
+                this.vx = Math.cos(angle) * speed
+                this.vy = Math.sin(angle) * speed
+
+                this.size = 18
+                this.phase = Math.random() * 100
+                this.legLength = 10
+                this.armLength = 8
+
+                this.active = false
+                this.wakeDelay = delay
+                this.startTime = Date.now()
+                this.isEaten = false
+            }
+
+            update() {
+                if (!this.active) {
+                    if (Date.now() - this.startTime > this.wakeDelay) {
+                        this.active = true
+                    } else {
+                        return
+                    }
+                }
+
+                this.x += this.vx
+                this.y += this.vy
+
+                if (this.x < 10 || this.x > width - 10) {
+                    this.vx *= -1
+                    this.x = Math.max(10, Math.min(width - 10, this.x))
+                }
+
+                if (this.y < 10 || this.y > height - 10) {
+                    this.vy *= -1
+                    this.y = Math.max(10, Math.min(height - 10, this.y))
+                }
+
+                if (Math.random() < 0.02) {
+                    this.vx += (Math.random() - 0.5) * 0.5
+                    this.vy += (Math.random() - 0.5) * 0.5
+
+                    const maxSpeed = MAX_RUNNER_SPEED
+                    const speed = Math.sqrt(this.vx ** 2 + this.vy ** 2)
+                    if (speed > maxSpeed) {
+                        this.vx = (this.vx / speed) * maxSpeed
+                        this.vy = (this.vy / speed) * maxSpeed
+                    }
+                }
+            }
+
+            draw(ctx, time) {
+                ctx.save()
+                ctx.translate(this.x, this.y)
+
+                ctx.font = `bold ${this.size}px 'Fira Code', monospace`
+                ctx.textAlign = 'center'
+                ctx.textBaseline = 'middle'
+                ctx.fillStyle = this.color
+                ctx.fillText(this.char, 0, 0)
+
+                let currentLimbSpeed = LIMB_SPEED
+
+                if (!this.active) {
+                    currentLimbSpeed = 0
+                }
+
+                if (this.active && showHands) {
+                    const runCycle = (time + this.phase) * currentLimbSpeed
+
+                    ctx.lineWidth = 2
+                    ctx.strokeStyle = this.color
+                    ctx.lineCap = 'round'
+                    ctx.lineJoin = 'round'
+
+                    const hipY = this.size / 2 - 2
+                    const hipX = 0
+
+                    const lLegAngle = Math.sin(runCycle) * 0.8
+                    this.drawLimb(ctx, hipX - 2, hipY, lLegAngle, this.legLength)
+
+                    const rLegAngle = Math.sin(runCycle + Math.PI) * 0.8
+                    this.drawLimb(ctx, hipX + 2, hipY, rLegAngle, this.legLength)
+
+                    const shoulderY = -2
+                    const shoulderX = 0
+
+                    const lArmAngle = Math.sin(runCycle + Math.PI) * 0.8
+                    this.drawLimb(ctx, shoulderX - 6, shoulderY, lArmAngle + 0.5, this.armLength)
+
+                    const rArmAngle = Math.sin(runCycle) * 0.8
+                    this.drawLimb(ctx, shoulderX + 6, shoulderY, rArmAngle - 0.5, this.armLength)
+                }
+
+                ctx.restore()
+            }
+
+            drawLimb(ctx, originX, originY, angle, length) {
+                const kneeX = originX + Math.sin(angle) * (length * 0.6)
+                const kneeY = originY + Math.cos(angle) * (length * 0.6)
+
+                const footAngle = angle + Math.sin(Date.now() * LIMB_SPEED) * 0.5
+
+                const footX = kneeX + Math.sin(angle * 1.2) * (length * 0.6)
+                const footY = kneeY + Math.cos(angle * 1.2) * (length * 0.6)
+
+                ctx.beginPath()
+                ctx.moveTo(originX, originY)
+                ctx.lineTo(kneeX, kneeY)
+                ctx.lineTo(footX, footY)
+                ctx.stroke()
+            }
+        }
+
+        function animate() {
+            if (!isRunning) return
+
+            ctx.clearRect(0, 0, width, height)
+            const time = Date.now()
+
+            runners = runners.filter((r) => !r.isEaten)
+
+            runners.forEach((runner) => {
+                runner.update()
+                runner.draw(ctx, time)
+            })
+
+            bugs.forEach((bug) => {
+                bug.update(runners)
+                bug.draw(ctx)
+            })
+
+            animationId = requestAnimationFrame(animate)
+        }
+
+        function startRunning() {
+            if (!editorElement.textContent.trim()) return
+
+            ctx.font = "16px 'Fira Code', monospace"
+            const charWidth = ctx.measureText('M').width
+
+            const fontSize = 16
+            const lineHeight = fontSize * 1.6
+            const padding = 32
+
+            const scrollTop = editorElement.scrollTop
+            const scrollLeft = editorElement.scrollLeft
+
+            uiContainer.classList.add('hidden')
+            resetBtn.style.display = 'block'
+            bugBtn.style.display = 'block'
+
+            runners = []
+            bugs = []
+
+            let col = 0
+            let row = 0
+
+            let currentSpawnInterval = INITIAL_SPAWN_RATE
+            let accumulatedDelay = 0
+
+            function processTextSegment(text, color) {
+                for (let i = 0; i < text.length; i++) {
+                    const char = text[i]
+
+                    if (char === '\n') {
+                        col = 0
+                        row++
+                        continue
+                    }
+                    if (char === '\t') {
+                        col += 2
+                        continue
+                    }
+
+                    if (!char.match(/\s/)) {
+                        const x = padding + col * charWidth - scrollLeft + charWidth / 2
+                        const y = padding + row * lineHeight - scrollTop + lineHeight / 2
+
+                        runners.push(new Runner(char, x, y, accumulatedDelay, color))
+
+                        accumulatedDelay += currentSpawnInterval
+
+                        currentSpawnInterval = Math.max(MAX_SPAWN_RATE, currentSpawnInterval * SPAWN_ACCELERATION)
+                    }
+                    col++
+                }
+            }
+
+            function walkNodes(node) {
+                if (node.nodeType === 3) {
+                    const color = window.getComputedStyle(node.parentNode).color
+                    processTextSegment(node.nodeValue, color)
+                } else if (node.nodeType === 1) {
+                    node.childNodes.forEach(walkNodes)
+                }
+            }
+
+            editorElement.childNodes.forEach(walkNodes)
+
+            isRunning = true
+            animate()
+        }
+
+        function resetGame() {
+            isRunning = false
+            cancelAnimationFrame(animationId)
+            ctx.clearRect(0, 0, width, height)
+
+            uiContainer.classList.remove('hidden')
+            resetBtn.style.display = 'none'
+            bugBtn.style.display = 'none'
+            bugs = []
+        }
+
+        function spawnBug() {
+            bugs.push(new Bug())
+        }
+
+        runBtn.addEventListener('click', startRunning)
+        resetBtn.addEventListener('click', resetGame)
+        bugBtn.addEventListener('click', spawnBug)
+    </script>
+</body>
+</html>
